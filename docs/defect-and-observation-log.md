@@ -15,7 +15,10 @@ Findings are classified as confirmed defects, observations, API contract observa
 | OBS-03 | Category filter state after clearing search | Observation | Awaiting clarification |
 | OBS-04 | Search without a query parameter | API contract observation | Awaiting clarification |
 | OBS-05 | Reversed price range | API validation observation | Awaiting clarification |
-
+| OBS-06 | Partial product-name search does not match internal substrings | Potential defect | Awaiting target environment validation |
+| OBS-07 | Full product-name search returns no results | Potential defect | Awaiting target environment validation |
+| OBS-08 | Empty search returns no products instead of the full catalogue | Potential defect | Awaiting target environment validation |
+| OBS-09 | Special-character search returns a clear no-results message without an API error | Observation | Verified |
 **Confirmed defects:** None established from the currently available evidence.
 
 ## 3. Detailed Findings
@@ -231,6 +234,52 @@ Confirm whether the API should return an empty result or reject the invalid rang
 
 ---
 
+### OBS-06: Partial product-name search does not match internal substrings
+
+**Classification:** Potential defect
+**Status:** Awaiting validation against the confirmed target environment
+**Priority:** Medium
+
+**Description:**
+
+The Product Owner confirmed that partial search terms should match anywhere within a product name.
+
+API exploration showed that searches using substrings from the middle of existing product names returned no results.
+
+**Steps to reproduce:**
+
+1. Send a GET request to `/products/search?q=ham`.
+2. Repeat using `ammer`.
+3. Repeat using `mmer`.
+4. Compare the returned products and result counts.
+
+**Actual result:**
+
+- `ham`: 7 results.
+- `ammer`: 0 results.
+- `mmer`: 0 results.
+- `Hammer`: 6 results.
+- `hammer`: 6 results.
+
+**Expected result:**
+
+Partial search terms should match anywhere in product names. Searches for `ammer` and `mmer` should therefore return products containing those substrings.
+
+**Impact:**
+
+Users may fail to find products when searching with incomplete words or substrings from the middle of product names.
+
+**Evidence:**
+
+Manual API exploration against the configured Toolshop API endpoint.
+
+**Evidence limitation:** The live application version differs from the specified Release 2.4 target. This finding requires reproduction against the confirmed target environment before final defect classification.
+
+**Action required:**
+
+Confirm the target environment, reproduce the searches and add automated coverage for partial product-name matching.
+---
+
 ## 4. Confirmed Defect Summary
 
 No confirmed defects are recorded at this stage.
@@ -250,6 +299,7 @@ The observations should not be closed merely because the current automated tests
 | Confirm reversed price range handling | Establish input validation rules | Pending |
 | Add or update tests after clarification | Align automation with agreed requirements | Pending |
 | Rerun affected tests and update findings | Verify behaviour against confirmed expectations | Pending |
+| Validate partial product-name matching | Confirm substring matching against the agreed requirement | Pending |
 
 ## 6. Conclusion
 

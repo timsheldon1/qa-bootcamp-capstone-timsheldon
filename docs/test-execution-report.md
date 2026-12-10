@@ -81,6 +81,18 @@ The test initially experienced a timeout while waiting for the catalogue to upda
 
 This successful scenario does not establish that every possible search and category combination works correctly.
 
+### Final Playwright Execution
+
+| Execution | Workers | Result |
+|---|---:|---|
+| Full suite | 4 | 19 passed, 1 failed |
+| UI price-sort test (isolated) | 1 | 1 passed |
+| Full suite | 1 | 20 passed |
+
+**Observation:** The UI price-sort test failed during the four-worker full-suite run but passed when executed independently and during the subsequent one-worker full-suite run. The issue was not consistently reproducible. Its root cause remains unconfirmed.
+
+**Final verified result:** All 20 tests passed with one worker.
+
 ### 2.3 Smoke test
 
 | Test | Result |
