@@ -11,7 +11,7 @@ Findings are classified as confirmed defects, observations, API contract observa
 | ID | Finding | Classification | Status |
 |---|---|---|---|
 | OBS-01 | Application version mismatch | Environment risk | Awaiting clarification |
-| OBS-02 | Search and category combination | Observation | Awaiting clarification |
+| OBS-02 | Search and category combination | Potential defect | Awaiting target environment validation |
 | OBS-03 | Category filter state after clearing search | Observation | Awaiting clarification |
 | OBS-04 | Search without a query parameter | API contract observation | Awaiting clarification |
 | OBS-05 | Reversed price range | API validation observation | Awaiting clarification |
@@ -62,13 +62,17 @@ Ask the Product Owner to confirm the correct test environment and target version
 
 ### OBS-02: Search and category filters may not combine correctly
 
-**Classification:** Observation  
-**Status:** Awaiting Product Owner clarification  
+**Classification:** Potential defect
+**Status:** Awaiting validation against the confirmed target environment
 **Priority:** Medium
 
 **Description:**
 
+The Product Owner confirmed that search, category and price filters must work together. Products displayed should satisfy all active filtering criteria.
+
 During manual exploration, the Hand Saw category was selected and the search term `saw` was entered. The resulting products included Circular Saw as well as Wood Saw.
+
+A separate API exploration using the search endpoint with a category parameter also returned search results that were not restricted to the selected category.
 
 **Steps to reproduce:**
 
@@ -82,25 +86,25 @@ During manual exploration, the Hand Saw category was selected and the search ter
 
 Circular Saw appeared alongside Wood Saw, despite the Hand Saw category being selected.
 
-A separate API exploration using the search endpoint with a category parameter also returned search results that were not restricted to the selected category.
+The API exploration also indicated that the category parameter did not restrict the search results.
 
 **Expected result:**
 
-If combined filtering is required, displayed products should satisfy both the search term and selected category.
+Displayed products should satisfy the search term and selected category. When a price range is also active, products should satisfy all three criteria.
 
 **Impact:**
 
-Users may receive products outside their selected category, making it harder to narrow down search results.
+Users may receive products outside their selected category or price range, making it harder to narrow down search results.
 
 **Evidence:**
-
-Manual UI exploration and API endpoint exploration.
+- Manual UI exploration using the Hand Saw category and search term saw.
+- API endpoint exploration indicating that the category parameter did not restrict search results.
+- Automated UI test tests/ui-combined-filters.spec.ts (TS-01), which passed in the full Playwright suite. The test verifies combined search, Hammer category and inclusive $10–$20 price filtering.
+**Evidence limitation:** TS-01 validates the Hammer category combination. It does not reproduce or resolve the separate Hand Saw/saw observation. The original finding remains open pending validation against the confirmed target environment.
 
 **Action required:**
 
-Confirm whether search and category filtering should operate together and whether the search endpoint is expected to support category filtering. Add an automated test once the expected behaviour is confirmed.
-
----
+Confirm the correct Release 2.4 test environment, reproduce the behaviour there, and automate the combined search, category and price scenarios. If the behaviour is reproduced, record it as a confirmed defect with supporting evidence.
 
 ### OBS-03: Category selection resets when search is cleared
 
@@ -240,8 +244,8 @@ The observations should not be closed merely because the current automated tests
 | Action | Reason | Status |
 |---|---|---|
 | Confirm Release 2.4 test environment | Resolve version mismatch | Pending |
-| Confirm combined search and category behaviour | Establish expected filtering logic | Pending |
-| Confirm filter persistence behaviour | Establish expected UI state | Pending |
+| Reproduce combined search, category and price filtering | Validate the confirmed filtering requirement against the target environment | Pending |
+| Confirm filter persistence behaviour | Establish expected UI state when search is cleared | Pending |
 | Confirm missing search parameter handling | Clarify API contract | Pending |
 | Confirm reversed price range handling | Establish input validation rules | Pending |
 | Add or update tests after clarification | Align automation with agreed requirements | Pending |
