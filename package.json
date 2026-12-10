@@ -1,9 +1,10 @@
+
 {
-  "name": "qa-bootcamp-week2-starter",
+  "name": "toolshop-release-2-4-qa-capstone",
   "private": true,
   "scripts": {
     "check": "tsx scripts/check.ts",
-    "test": "playwright test --pass-with-no-tests"
+    "test": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

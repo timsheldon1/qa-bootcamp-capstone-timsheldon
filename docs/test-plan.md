@@ -23,9 +23,9 @@ The following areas are included:
 | Interface clarity | Check whether active filters, sorting options and empty-result messages are understandable. |
 | Catalogue changes | Verify that tests use current catalogue data rather than fixed product counts or IDs. |
 
-Testing will combine manual UI exploration and API testing. High-priority scenarios will be selected for automation using TypeScript.
+Testing will combine manual UI exploration and API testing. High-priority scenarios will be selected for automation using TypeScript and Playwright.
 
-The live Toolshop website and API will be used as the available representation of the release. The live site currently displays version 2.5, while the brief refers to release 2.4. The release recommendation will assume that the live environment represents the release being assessed, pending confirmation from the Product Owner.
+The live Toolshop website and API will be used for testing because no separate Release 2.4 environment has been provided. However, the website displays inconsistent version information: the browser page title shows v5.0, while the footer shows v2.5. The assignment targets Release 2.4. The correct target environment must therefore be confirmed with the Product Owner before the test results can support final release approval.
 
 ## 2. Exclusions
 
@@ -67,8 +67,9 @@ These assumptions will guide testing until the Product Owner provides clarificat
 | 16 | Can search and filters be combined through the API? | The API should support the combined behaviour expected from the shopper-facing interface. This requires clarification because search and product-list operations are documented separately. |
 | 17 | How should the UI reflect catalogue changes? | Search and filter results should reflect the latest available catalogue data returned by the API. |
 | 18 | How should API or network failures be communicated? | The shopper should receive clear feedback and be able to retry rather than being shown misleading results. |
+| 19 | Which application version is the actual test target? | The assignment targets Release 2.4, but the available website displays v5.0 in the page title and v2.5 in the footer. The Product Owner must confirm the correct environment before release approval. |
 
-These assumptions will be reviewed and updated after the Product Owner's answers.
+These assumptions will be reviewed and updated after the Product Owner's answers. If an assumption cannot be confirmed, the relevant result will be reported as an observation or limitation rather than automatically classified as a defect.
 
 ## 4. Risks
 
@@ -87,34 +88,35 @@ Likelihood and impact are initial estimates based on the feature requirements an
 | 9 | Empty searches, invalid price ranges or searches with no matches are not handled properly. | Medium | Medium | Shoppers may encounter confusing messages or application errors. |
 | 10 | API or network failures leave shoppers with misleading results or no useful feedback. | Low | High | Shoppers may believe outdated results are current. |
 | 11 | Active filters or sorting options are not clearly communicated. | Medium | Low | Shoppers may misunderstand why particular products are displayed. |
+| 12 | The available test environment does not represent the release specified in the assignment. | Medium | High | Results from a different application version may not provide reliable evidence for Release 2.4 approval. |
 
-The highest priorities are result accuracy, price boundaries, search matching and combined filtering because they directly affect product discovery and customer purchasing decisions.
+The highest priorities are result accuracy, price boundaries, search matching and combined filtering because they directly affect product discovery and customer purchasing decisions. The version mismatch is also a release-level risk because it affects the reliability of the overall assessment.
 
 ## 5. Scenarios
 
 The scenarios are ordered by risk priority. Expected results are based on the feature brief, API documentation or explicitly stated assumptions. Product Owner answers will replace assumptions where applicable.
 
-Automation decisions are initial priorities and may be adjusted after the Product Owner clarifies the requirements.
+The **Automation candidate?** column identifies scenarios selected for possible automation. It does not indicate that the scenario has already been implemented. Actual implementation and execution status will be recorded in the test execution report.
 
-| ID | Scenario | Steps | Expected result | Expected result source | Type | Automate? |
+| ID | Scenario | Steps | Expected result | Expected result source | Type | Automation candidate? |
 |---|---|---|---|---|---|---|
-| TS-01 | Search and filter result accuracy | Search for a product, select a category and apply a price range. Inspect every returned product. | Every displayed product matches the search term, selected category and price range. | Assumption: combined filters use AND logic. | UI | Yes |
+| TS-01 | End-to-end search and filter accuracy | Search for a product, select a category and apply a price range. Inspect every returned product. | Every displayed product matches the search term, selected category and price range. | Assumption: combined filters use AND logic. | UI | Yes |
 | TS-02 | API search accuracy | Send a search request using a valid product name. Compare returned product names with the search term and catalogue. | Returned products match the search query. The API returns a successful response with product data. | API documentation for `GET /products/search`; matching behaviour assumption. | API | Yes |
 | TS-03 | Price range boundaries | Apply a price range. Check products below the minimum, exactly at the minimum, within the range, exactly at the maximum and above the maximum. | Products at or within the selected boundaries are included; products outside are excluded. | Feature brief for price filtering; inclusive boundaries assumption. | UI | Yes, if suitable data exists |
 | TS-04 | API price filtering | Request products using a valid price range, for example `between=price,10,30`. Inspect returned prices. | Returned products fall within the requested price range. | API documentation for `GET /products` and the `between` parameter. Boundary inclusivity remains an assumption. | API | Yes |
 | TS-05 | Search using a full product name | Enter a full product name into the search field. | Matching product or products are displayed. | Feature brief and API documentation describing search on the product name. | UI | Yes |
 | TS-06 | Search using a partial product name | Enter part of an existing product name. | Products containing the search term in their names are returned. | Assumption pending Product Owner confirmation. | UI | Yes |
-| TS-07 | Case-insensitive search | Search for the same product using lowercase, uppercase and mixed-case versions of the term. | Equivalent results are returned for each version. | Assumption pending Product Owner confirmation. | API | Yes |
+| TS-07 | Case-insensitive search | Search for the same product using lowercase, uppercase and mixed-case versions of the term. | Equivalent results are returned for each version. | Assumption pending Product Owner confirmation. | API and UI | Yes |
 | TS-08 | Search with no matching products | Search for a term that does not exist in the catalogue. | No unrelated products are displayed. A clear no-results response or message is provided. | Assumption pending Product Owner confirmation; API documentation describes response structure but does not confirm zero-match status. | UI and API | Yes |
 | TS-09 | Category filtering | Select one category and inspect the displayed products. | All displayed products belong to the selected category. | Feature brief; API documentation for the `by_category` parameter. | UI and API | Yes |
-| TS-10 | Combined search and filters | Search for a product, then apply a category and price filter. | All active criteria are respected. No product outside the combined criteria is displayed. | Assumption pending Product Owner confirmation. | UI | Yes |
+| TS-10 | Search and category combination | Search for a product name or partial name, then select a category. Inspect the returned products. | Every displayed product matches the search term and belongs to the selected category. | Assumption pending Product Owner confirmation. | UI and API | Yes |
 | TS-11 | Sorting by product name | Sort the catalogue by name in ascending and descending directions. | Product names appear in the correct alphabetical order for each direction. | Feature brief and API documentation for the `sort` parameter. | UI and API | Yes |
 | TS-12 | Sorting by price | Sort products by price from lowest to highest and highest to lowest. | Products appear in the correct numerical price order. | Feature brief and API documentation for the `sort` parameter. | UI and API | Yes |
 | TS-13 | Sorting with active filters | Apply a search or filter, then change the sorting order. | The filtered products remain selected and are displayed in the requested order. | Assumption pending Product Owner confirmation. | UI | Yes |
 | TS-14 | Multiple category selection | Attempt to select more than one category, if the interface supports it. | Behaviour matches the Product Owner's confirmed rule. Until confirmed, record the observed behaviour without treating it as a defect. | Product Owner answer pending. | UI | No, pending clarification |
 | TS-15 | Invalid price range | Enter or select a minimum price higher than the maximum. Also test negative and nonnumeric values where the interface permits them. | Invalid values are rejected or clear validation feedback is shown. No application error occurs. | Assumption pending Product Owner confirmation. | UI and API | Yes |
 | TS-16 | Empty search input | Submit an empty search or clear an existing search. | The application handles the empty input without an error and displays the expected unfiltered or empty state. | Assumption pending Product Owner confirmation. | UI | Yes |
-| TS-17 | Pagination after search or filter changes | Navigate to a later results page, then change the search term or apply a filter. | Updated results are displayed from the first page, without stale results. | Assumption pending Product Owner confirmation; API documentation for the `page` parameter. | UI and API | Yes |
+| TS-17 | Pagination after search or filter changes | Navigate to a later results page, then change the search term or apply a filter. | Updated results are displayed from the first page, without stale results. | Assumption pending Product Owner confirmation; API documentation for the `page` parameter. | UI | Yes |
 | TS-18 | Pagination completeness | Navigate through multiple result pages and compare product records across pages. | Products are accessible across pages without unintended duplication or omission. | API documentation for pagination fields; completeness expectation is an assumption. | UI and API | Yes |
 | TS-19 | Catalogue changes | Repeat a search or filter after catalogue data has changed, if updated data is available. | Results reflect the current catalogue data. Tests do not depend on fixed product counts or IDs. | Assumption pending Product Owner confirmation. | UI and API | No, initially manual |
 | TS-20 | Performance of search and filtering | Measure the time taken for search, category filtering, price filtering and sorting under normal conditions. | Operations complete within the performance target agreed with the Product Owner. | Product Owner answer pending. | UI and API | Partially |
@@ -122,20 +124,24 @@ Automation decisions are initial priorities and may be adjusted after the Produc
 | TS-22 | API search with invalid or missing query | Send a search request without the required `q` parameter or with an invalid value. | The API handles invalid input according to its documented validation and error behaviour without returning misleading product results. | API documentation for the required `q` parameter; exact validation response needs confirmation. | API | Yes, after response behaviour is confirmed |
 | TS-23 | Active filter and sort visibility | Apply filters and sorting, then inspect the interface. | The shopper can understand which filters and sorting options are active and can change or clear them. | Assumption pending Product Owner confirmation. | UI | No, initially manual |
 
-### Automation priorities
+### Planned automation priorities
 
-The first scenarios selected for automation are:
+The initial automation priorities are:
 
-- **TS-01:** Combined search and filter accuracy through the UI.
+- **TS-01:** End-to-end search, category and price filter accuracy through the UI.
 - **TS-02:** API search accuracy.
-- **TS-04:** API price filtering.
-- **TS-09:** Category filtering.
+- **TS-03 and TS-04:** Price boundary and API price filtering.
+- **TS-09 and TS-10:** Category filtering and combined search/category behaviour.
 - **TS-11 and TS-12:** Sorting by name and price.
-- **TS-17:** Pagination after changing search or filter criteria.
+- **TS-13:** Sorting while filters are active.
+- **TS-17 and TS-18:** Pagination after criteria changes and pagination completeness.
+- **TS-22:** API handling of invalid or missing search queries, after the expected response is confirmed.
 
-These scenarios cover the highest-ranked risks and provide repeatable checks of the main functionality.
+These priorities cover the main customer-facing risks and provide repeatable checks of search, filtering, sorting and pagination.
 
-Manual testing will initially be used for error handling, performance observations, catalogue changes and interface clarity because these may require additional setup or Product Owner clarification.
+Manual testing will initially be used for catalogue changes, performance observations, network failure handling and interface clarity where additional setup or Product Owner clarification may be required.
+
+The test execution report will distinguish between fully implemented scenarios, partially covered scenarios and scenarios that have not yet been executed. A passing automated test will not be treated as proof that every step of its related scenario has been covered.
 
 ## 6. Test data and environment
 
@@ -149,10 +155,10 @@ Manual testing will initially be used for error handling, performance observatio
 | Browser | Desktop browser, Google Chrome. |
 | UI inspection | Browser Developer Tools, especially the Network tab. |
 | API inspection | Swagger documentation and API requests. |
-| Automation | TypeScript-based UI and API tests in the Capstone repository. |
+| Automation | TypeScript-based UI and API tests using Playwright in the Capstone repository. |
 | Operating environment | Windows development machine. |
 
-**Environment limitation:** The live website currently displays version 2.5, while the assignment brief specifies release 2.4. This difference must be raised with the Product Owner before making a final release recommendation.
+**Environment limitation:** The live website currently displays v5.0 in the browser page title and v2.5 in the footer, while the assignment brief specifies Release 2.4. No separate Release 2.4 environment has been provided. The Product Owner must confirm the correct target environment before the test results can support final release approval.
 
 ### Test data required
 
@@ -177,6 +183,7 @@ Manual testing will initially be used for error handling, performance observatio
 - Avoid assuming that a product will remain available throughout the testing period.
 - Where exact boundary-price products are unavailable, record the limitation and use available API data to assess the boundary behaviour.
 - Do not modify production catalogue data to create test conditions.
+- Where the UI and API return different results, record the difference and investigate it rather than assuming either result is correct.
 
 ## 7. Release criteria
 
@@ -221,6 +228,7 @@ Recommend **Ship with known risks** when:
 - The Product Owner understands and accepts the outstanding risks.
 - Workarounds are available where necessary.
 - The known limitations do not prevent shoppers from finding and comparing products reliably.
+- Any remaining environment or requirement uncertainty has been clearly communicated and accepted by the Product Owner.
 
 ### Final release recommendation
 
