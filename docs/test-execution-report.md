@@ -14,7 +14,7 @@ The Toolshop Release 2.4 capstone automated test suite was executed against the 
 - Test files: **17**
 - Browser project: Chromium
 
-The primary result is the final full-suite execution using one worker. All 20 tests passed, including the TS-01 combined search, category and price filtering test and the TS-03 API price-boundary test.
+The primary result is the final full-suite execution using one worker. All 20 tests passed, including the TS-01 combined search, category and price filtering test and the TS-04 API price-filtering and boundary tests.
 
 The test inventory consists of:
 
@@ -60,6 +60,8 @@ The API tests cover product search, category filtering, price filtering, sorting
 
 The API combined-filter test verifies category and price filtering together. It does not verify search combined with category and price filtering. That three-filter combination is covered separately by the TS-01 UI test.
 
+The API price-filtering and exact inclusive boundary checks provide automated evidence for TS-04.
+
 ### 2.2 UI tests
 
 | Test area | Result |
@@ -72,6 +74,8 @@ The API combined-filter test verifies category and price filtering together. It 
 | TS-01: Combined search, category and price filtering | Passed |
 
 **UI result: 6 test cases passed.**
+
+The UI price-filtering test passed, but exact UI minimum and maximum boundary validation remains outstanding under TS-03. Passing the general UI price-filtering test does not establish that the UI handles both exact boundaries correctly.
 
 The TS-01 test verifies the following combination:
 
@@ -130,8 +134,8 @@ A scenario may be manually tested or partially automated without being fully cov
 |---|---|---|---|
 | TS-01: End-to-end search and filter accuracy | Partially automated | Partial | Automated UI test verifies search `hammer`, Hammer category and inclusive $10–$20 price filtering. It checks displayed product names and prices and verifies categories through the API. The Hand Saw and `saw` combination remains unresolved. |
 | TS-02: API search accuracy | Partially automated | Partial | API search verifies returned product names against the search term. Dedicated coverage for all confirmed case, whitespace and partial-match rules remains incomplete. |
-| TS-03: Price range boundaries | Automated | Covered | `tests/api-price-boundaries.spec.ts` checks the exact minimum and maximum boundary values (12.01 and 14.15), confirms that the boundary-priced products are included, and checks that returned prices remain within the inclusive range. |
-| TS-04: API price filtering | Automated | Covered | API test checks that returned product prices fall within the requested range. Exact boundary checks are also covered by TS-03. |
+| TS-03: UI price range boundaries | Skipped | Not covered | General UI price filtering passed, but exact UI minimum and maximum boundary checks have not been executed. The automated API boundary checks belong to TS-04 and do not establish UI boundary coverage. |
+| TS-04: API price filtering and boundaries | Automated | Covered | API tests verify that returned product prices fall within the requested range. `tests/api-price-boundaries.spec.ts` checks the exact minimum and maximum boundary values (12.01 and 14.15), confirms that boundary-priced products are included, and checks that returned prices remain within the inclusive range. |
 | TS-05: Search using a full product name | Manually tested | Partial | Manual exploration found that a full product-name search did not return the expected product. This remains an unresolved observation requiring reproduction against the confirmed target environment. |
 | TS-06: Search using a partial product name | Partially automated | Partial | UI search uses `saw` and verifies matching product names. Additional partial-name cases are needed to validate the full search requirement. |
 | TS-07: Case-insensitive search | Manually tested | Partial | Manual checks provide exploratory evidence, but a systematic comparison of lowercase, uppercase and mixed-case inputs is not automated. |
@@ -273,7 +277,8 @@ The API returned HTTP 200 with an empty result when a reversed price range was s
 - The live product catalogue can change between test runs.
 - API filtering checks operate on the data returned by the relevant API response.
 - Product IDs and category IDs are discovered dynamically where appropriate.
-- TS-03 verifies the exact inclusive minimum and maximum price boundaries through an automated API test.
+- TS-03, UI price range boundaries, remains unvalidated. The general UI price-filtering test passed, but exact UI minimum and maximum boundary checks have not been executed.
+- TS-04, API price filtering and boundaries, has automated coverage for inclusive minimum and maximum price boundaries.
 - TS-01 verifies one combined search, category and price scenario using the Hammer category. The previously observed Hand Saw and `saw` behaviour still requires validation.
 - Search case sensitivity, partial matching and whitespace handling still need dedicated automated validation.
 - Empty search behaviour has been manually explored, but the confirmed requirement that it should display the full catalogue still needs reliable validation.
@@ -291,7 +296,7 @@ The API returned HTTP 200 with an empty result when a reversed price range was s
 
 **Recommendation: HOLD pending further validation.**
 
-All 20 tests in the primary full-suite execution passed using one worker, including the TS-01 combined-filter test and the TS-03 exact price-boundary test. The supporting fresh-clone run also passed all 20 tests using two workers. TypeScript compilation and the API connectivity check completed successfully.
+All 20 tests in the primary full-suite execution passed using one worker, including the TS-01 combined-filter test and the TS-04 API price-filtering and boundary tests. The supporting fresh-clone run also passed all 20 tests using two workers. TypeScript compilation and the API connectivity check completed successfully.
 
 However, these results do not provide sufficient evidence for unconditional release approval. Several planned requirements have not yet been fully tested, and the target environment remains uncertain.
 
@@ -300,14 +305,15 @@ The main outstanding concerns are:
 1. **Target environment:** The available website displays inconsistent version information. The Product Owner must confirm whether it is suitable for assessing Release 2.4.
 2. **Combined filtering:** TS-01 verifies search, category and price filtering together for the Hammer category. The previously observed Hand Saw/search behaviour still requires reproduction and validation.
 3. **Search behaviour:** Case-insensitive matching, partial matching, whitespace handling, special characters and empty search behaviour need dedicated validation.
-4. **Sorting:** Current tests check returned results but do not establish that sorting applies across all matching results.
-5. **Performance:** The approximate 2-second target for search and filtering has not been measured.
-6. **Error handling and pagination:** Network failures, invalid inputs and pagination after search or filter changes need further testing.
-7. **Test reliability:** The four-worker UI price-sort failure remains unexplained, even though the isolated test and later full-suite runs passed.
+4. **UI price boundaries:** TS-03 has not been validated. The general UI price-filtering test passed, but exact UI boundary checks remain outstanding.
+5. **Sorting:** Current tests check returned results but do not establish that sorting applies across all matching results.
+6. **Performance:** The approximate 2-second target for search and filtering has not been measured.
+7. **Error handling and pagination:** Network failures, invalid inputs and pagination after search or filter changes need further testing.
+8. **Test reliability:** The four-worker UI price-sort failure remains unexplained, even though the isolated test and later full-suite runs passed.
 
 Additional clarification is still needed for category persistence, multiple category selection and the expected handling of reversed price ranges and missing search parameters.
 
-The next step is to validate the outstanding requirements against the confirmed target environment and add or update the relevant tests. The primary full-suite execution includes TS-01 and TS-03 and passed all 20 tests.
+The next step is to validate the outstanding requirements against the confirmed target environment and add or update the relevant tests. The primary full-suite execution includes TS-01 and TS-04 and passed all 20 tests.
 
 The current evidence supports continued testing, but not unconditional release approval. The recommendation remains **HOLD** until the outstanding validation work and environment concerns have been addressed.
 
@@ -319,9 +325,11 @@ A separate four-worker run produced 19 passes and one intermittent UI price-sort
 
 TypeScript compilation completed successfully, and the API connectivity check returned HTTP 200.
 
-The tests provide evidence for API search, category filtering, price filtering, sorting and pagination. TS-01 adds evidence that search, category and price filters can work together for the Hammer category. TS-03 provides automated evidence for inclusive minimum and maximum price boundaries.
+The tests provide evidence for API search, category filtering, price filtering, sorting and pagination. TS-01 adds evidence that search, category and price filters can work together for the Hammer category. TS-04 provides automated evidence for API price filtering and inclusive minimum and maximum price boundaries.
 
-However, passing tests do not establish that all 23 planned scenarios or the confirmed Product Owner requirements have been validated. The original Hand Saw/search observation still requires investigation.
+TS-03, which covers UI price boundaries, remains unvalidated. The general UI price-filtering test passed, but exact UI boundary behaviour has not been established.
+
+Passing tests do not establish that all 23 planned scenarios or the confirmed Product Owner requirements have been validated. The original Hand Saw/search observation still requires investigation.
 
 Important gaps remain in search edge cases, global sorting, empty-search validation and performance measurement. The available live environment also needs to be confirmed as suitable for Release 2.4.
 
