@@ -101,33 +101,33 @@ The highest priorities are combined-filter accuracy, price boundaries, search ac
 
 The scenarios are ordered by risk priority. Expected results are based on the feature brief, API documentation or explicitly stated assumptions. Product Owner answers will replace assumptions where applicable.
 
-The **Automation candidate?** column identifies scenarios selected for possible automation. It does not indicate that the scenario has already been implemented. Actual implementation and execution status will be recorded in the test execution report.
+The **Automation candidate?** column identifies scenarios selected for possible automation. It does not indicate that the scenario has already been implemented. The **Execution status** column records the current evidence: Automated, Partially automated, Manually tested or Skipped. A status describes the available testing evidence; it does not automatically mean that the full expected behaviour has passed.
 
-| ID | Scenario | Steps | Expected result | Expected result source | Type | Automation candidate? |
-|---|---|---|---|---|---|---|
-| TS-01 | End-to-end search and filter accuracy | Search for a product, select a category and apply a price range. Inspect every returned product. | Every displayed product matches the search term, selected category and inclusive price range. | Product Owner confirmation: combined filters use AND logic; price boundaries are inclusive. | UI | Yes |
-| TS-02 | API search accuracy | Send a search request using a valid product name. Compare returned product names with the search term and catalogue. | Returned products match the search query. The API returns a successful response with product data. | API documentation for `GET /products/search`; Product Owner search rules. | API | Yes |
-| TS-03 | Price range boundaries | Apply a price range. Check products below the minimum, exactly at the minimum, within the range, exactly at the maximum and above the maximum. | Products at either boundary and within the range are included; products outside are excluded. | Product Owner confirmation: price boundaries are inclusive. | UI | Yes, if suitable data exists |
-| TS-04 | API price filtering | Request products using a valid price range, for example `between=price,10,30`. Inspect returned prices. | Returned products fall within the requested range, including products at either boundary. | API documentation for `GET /products` and the `between` parameter; Product Owner confirmation of inclusive boundaries. | API | Yes |
-| TS-05 | Search using a full product name | Enter a full product name into the search field. | Matching product or products are displayed. | Product Owner confirmation: search matches product names. | UI | Yes |
-| TS-06 | Search using a partial product name | Enter part of an existing product name. | Products containing the search term anywhere in their names are returned. | Product Owner confirmation: partial matching anywhere in the product name. | UI | Yes |
-| TS-07 | Case-insensitive search | Search for the same product using lowercase, uppercase and mixed-case versions of the term. | Equivalent results are returned for each version. | Product Owner confirmation: search is case-insensitive. | API and UI | Yes |
-| TS-08 | Search with no matching products | Search for a term that does not exist in the catalogue. | No unrelated products are displayed. The UI shows a clear no-results message. | Product Owner confirmation: clear no-results message; API response structure documented separately. | UI and API | Yes |
-| TS-09 | Category filtering | Select one category and inspect the displayed products. | All displayed products belong to the selected category. | Feature brief; API documentation for the `by_category` parameter. | UI and API | Yes |
-| TS-10 | Search and category combination | Search for a product name or partial name, then select a category. Inspect the returned products. | Every displayed product matches the search term and belongs to the selected category. | Product Owner confirmation: search and category filters combine using AND logic. | UI and API | Yes |
-| TS-11 | Sorting by product name | Sort the catalogue by name in ascending and descending directions. Inspect results across pages where possible. | All matching products are ordered alphabetically in the requested direction. | Feature brief; API documentation for the `sort` parameter; Product Owner confirmation that sorting applies to all matching results. | UI and API | Yes |
-| TS-12 | Sorting by price | Sort products by price from lowest to highest and highest to lowest. Inspect results across pages where possible. | All matching products are ordered numerically in the requested direction. | Feature brief; API documentation for the `sort` parameter; Product Owner confirmation that sorting applies to all matching results. | UI and API | Yes |
-| TS-13 | Sorting with active filters | Apply a search or filter, then change the sorting order. | All products matching the active criteria remain included and are sorted across the complete matching result set. | Product Owner confirmation: filters combine and sorting applies to all matching results. | UI and API | Yes |
-| TS-14 | Multiple category selection | Attempt to select more than one category, if the interface supports it. | Record the observed behaviour. Do not classify it as a defect until the expected selection rule is confirmed. | Product Owner clarification outstanding. | UI | No, initially manual |
-| TS-15 | Invalid price range | Request a minimum price higher than the maximum. Also test negative and nonnumeric values where the interface or API permits them. | Record the observed response. Do not classify the behaviour as a defect without an agreed validation rule. No application crash should occur. | Invalid-range validation rule remains unconfirmed. | UI and API | Yes, exploratory |
-| TS-16 | Empty search input | Submit an empty search or clear an existing search. | The full product catalogue is displayed without an application error. | Product Owner confirmation: empty search displays the full catalogue. | UI | Yes |
-| TS-17 | Pagination after search or filter changes | Navigate to a later results page, then change the search term or apply a filter. | Updated results are displayed from the first page without stale results. | API documentation for the `page` parameter; verify reset behaviour through testing. | UI | Yes |
-| TS-18 | Pagination completeness | Navigate through multiple result pages and compare product records across pages. | Products are accessible across pages without unintended duplication or omission. | API pagination documentation; completeness is a testing expectation. | UI and API | Yes |
-| TS-19 | Catalogue changes | Repeat a search or filter after catalogue data has changed, if updated data is available. | Results reflect current catalogue data. Tests do not depend on fixed product counts or IDs. | Test-data reliability requirement; current catalogue behaviour to be observed. | UI and API | No, initially manual |
-| TS-20 | Performance of search and filtering | Measure search and filtering response times under normal conditions. | Search and filtering operations complete in approximately two seconds under normal conditions. | Product Owner confirmation: approximately two-second target. | UI and API | Partially |
-| TS-21 | API or network failure | Simulate a failed request or interrupt network access while performing a search or filter. | Record whether the application provides useful error feedback and avoids presenting failed or stale results as current. | Exploratory reliability check; detailed error behaviour remains unspecified. | UI | No, initially manual |
-| TS-22 | API search with invalid or missing query | Send a search request without the required `q` parameter or with an invalid value. | Record the actual API response and compare it with the documented requirement for `q`. Do not assume a specific status code unless documented. | API documentation identifies `q` as required; exact validation response remains unspecified. | API | Yes, exploratory |
-| TS-23 | Active filter and sort visibility | Apply filters and sorting, then inspect the interface. | Record whether shoppers can identify, change and clear active filters and sorting options. | Exploratory usability check; detailed visibility requirements remain unspecified. | UI | No, initially manual |
+| ID | Scenario | Steps | Expected result | Expected result source | Type | Automation candidate? | Execution status |
+|---|---|---|---|---|---|---|---|
+| TS-01 | End-to-end search and filter accuracy | Search for a product, select a category and apply a price range. Inspect every returned product. | Every displayed product matches the search term, selected category and inclusive price range. | Product Owner confirmation: combined filters use AND logic; price boundaries are inclusive. | UI | Yes  Partially automated |
+| TS-02 | API search accuracy | Send a search request using a valid product name. Compare returned product names with the search term and catalogue. | Returned products match the search query. The API returns a successful response with product data. | API documentation for `GET /products/search`; Product Owner search rules. | API | Yes  Partially automated |
+| TS-03 | Price range boundaries | Apply a price range. Check products below the minimum, exactly at the minimum, within the range, exactly at the maximum and above the maximum. | Products at either boundary and within the range are included; products outside are excluded. | Product Owner confirmation: price boundaries are inclusive. | UI | Yes, if suitable data exists  Automated |
+| TS-04 | API price filtering | Request products using a valid price range, for example `between=price,10,30`. Inspect returned prices. | Returned products fall within the requested range, including products at either boundary. | API documentation for `GET /products` and the `between` parameter; Product Owner confirmation of inclusive boundaries. | API | Yes  Automated |
+| TS-05 | Search using a full product name | Enter a full product name into the search field. | Matching product or products are displayed. | Product Owner confirmation: search matches product names. | UI | Yes  Manually tested |
+| TS-06 | Search using a partial product name | Enter part of an existing product name. | Products containing the search term anywhere in their names are returned. | Product Owner confirmation: partial matching anywhere in the product name. | UI | Yes  Partially automated |
+| TS-07 | Case-insensitive search | Search for the same product using lowercase, uppercase and mixed-case versions of the term. | Equivalent results are returned for each version. | Product Owner confirmation: search is case-insensitive. | API and UI | Yes  Manually tested |
+| TS-08 | Search with no matching products | Search for a term that does not exist in the catalogue. | No unrelated products are displayed. The UI shows a clear no-results message. | Product Owner confirmation: clear no-results message; API response structure documented separately. | UI and API | Yes  Partially automated |
+| TS-09 | Category filtering | Select one category and inspect the displayed products. | All displayed products belong to the selected category. | Feature brief; API documentation for the `by_category` parameter. | UI and API | Yes  Automated |
+| TS-10 | Search and category combination | Search for a product name or partial name, then select a category. Inspect the returned products. | Every displayed product matches the search term and belongs to the selected category. | Product Owner confirmation: search and category filters combine using AND logic. | UI and API | Yes  Partially automated |
+| TS-11 | Sorting by product name | Sort the catalogue by name in ascending and descending directions. Inspect results across pages where possible. | All matching products are ordered alphabetically in the requested direction. | Feature brief; API documentation for the `sort` parameter; Product Owner confirmation that sorting applies to all matching results. | UI and API | Yes  Partially automated |
+| TS-12 | Sorting by price | Sort products by price from lowest to highest and highest to lowest. Inspect results across pages where possible. | All matching products are ordered numerically in the requested direction. | Feature brief; API documentation for the `sort` parameter; Product Owner confirmation that sorting applies to all matching results. | UI and API | Yes  Partially automated |
+| TS-13 | Sorting with active filters | Apply a search or filter, then change the sorting order. | All products matching the active criteria remain included and are sorted across the complete matching result set. | Product Owner confirmation: filters combine and sorting applies to all matching results. | UI and API | Yes  Skipped |
+| TS-14 | Multiple category selection | Attempt to select more than one category, if the interface supports it. | Record the observed behaviour. Do not classify it as a defect until the expected selection rule is confirmed. | Product Owner clarification outstanding. | UI | No, initially manual  Skipped |
+| TS-15 | Invalid price range | Request a minimum price higher than the maximum. Also test negative and nonnumeric values where the interface or API permits them. | Record the observed response. Do not classify the behaviour as a defect without an agreed validation rule. No application crash should occur. | Invalid-range validation rule remains unconfirmed. | UI and API | Yes, exploratory  Partially automated |
+| TS-16 | Empty search input | Submit an empty search or clear an existing search. | The full product catalogue is displayed without an application error. | Product Owner confirmation: empty search displays the full catalogue. | UI | Yes  Manually tested |
+| TS-17 | Pagination after search or filter changes | Navigate to a later results page, then change the search term or apply a filter. | Updated results are displayed from the first page without stale results. | API documentation for the `page` parameter; verify reset behaviour through testing. | UI | Yes  Skipped |
+| TS-18 | Pagination completeness | Navigate through multiple result pages and compare product records across pages. | Products are accessible across pages without unintended duplication or omission. | API pagination documentation; completeness is a testing expectation. | UI and API | Yes  Partially automated |
+| TS-19 | Catalogue changes | Repeat a search or filter after catalogue data has changed, if updated data is available. | Results reflect current catalogue data. Tests do not depend on fixed product counts or IDs. | Test-data reliability requirement; current catalogue behaviour to be observed. | UI and API | No, initially manual  Skipped |
+| TS-20 | Performance of search and filtering | Measure search and filtering response times under normal conditions. | Search and filtering operations complete in approximately two seconds under normal conditions. | Product Owner confirmation: approximately two-second target. | UI and API | Partially  Skipped |
+| TS-21 | API or network failure | Simulate a failed request or interrupt network access while performing a search or filter. | Record whether the application provides useful error feedback and avoids presenting failed or stale results as current. | Exploratory reliability check; detailed error behaviour remains unspecified. | UI | No, initially manual  Skipped |
+| TS-22 | API search with invalid or missing query | Send a search request without the required `q` parameter or with an invalid value. | Record the actual API response and compare it with the documented requirement for `q`. Do not assume a specific status code unless documented. | API documentation identifies `q` as required; exact validation response remains unspecified. | API | Yes, exploratory  Partially automated |
+| TS-23 | Active filter and sort visibility | Apply filters and sorting, then inspect the interface. | Record whether shoppers can identify, change and clear active filters and sorting options. | Exploratory usability check; detailed visibility requirements remain unspecified. | UI | No, initially manual  Skipped |
 
 ### Automation priorities and implementation status
 
@@ -135,46 +135,49 @@ Automation priorities are based on customer impact, repeatability and the availa
 
 #### Implemented automated checks
 
-The current Playwright suite includes:
+The current Playwright suite discovers **20 tests across 17 files**. The latest recorded full-suite results include a one-worker run with **20 passed**. A separate four-worker run recorded one intermittent UI price-sort failure; the isolated test and subsequent full-suite run passed. The cause of that intermittent failure remains unconfirmed.
 
-| Area | Implemented coverage | Status |
+The implemented checks are:
+
+| Area | Implemented coverage | Current assessment |
 |---|---|---|
-| API search | Search for a product and verify matching results. | Implemented |
-| API price filtering | Verify returned products fall within a requested price range. | Implemented; exact boundary cases need additional coverage. |
-| API category filtering | Discover a category dynamically and verify returned products belong to it. | Implemented |
-| API combined filtering | Combine category and price parameters and verify both conditions. | Implemented; search combined with category and price is not yet covered by the API suite. |
+| API search | Search for a product and verify matching results. | Implemented; case handling, whitespace and broader search rules need dedicated tests. |
+| API price filtering | Verify returned products fall within a requested price range. | Implemented. |
+| API price boundaries (TS-03) | Check exact minimum `$12.01` and maximum `$14.15`, ensure both boundary prices are returned, and check all returned prices are within the inclusive range. | Implemented; test passed in the recorded full-suite run. |
+| API category filtering | Discover a category dynamically and verify returned products belong to it. | Implemented. |
+| API combined filtering | Combine category and price parameters and verify both conditions. | Implemented; this does not cover search combined with category and price in the API suite. |
 | API sorting | Verify ascending and descending name and price order on returned results. | Implemented; global ordering across all pages needs additional validation. |
-| API no-results search | Verify an unmatched search returns no products. | Implemented |
+| API no-results search | Verify an unmatched search returns no products. | Implemented; UI no-results messaging remains unverified. |
 | API missing search query | Verify the response when the required search query is omitted. | Implemented; exact expected validation behaviour remains unspecified. |
 | API pagination | Check pagination metadata and records across the first pages. | Implemented; full pagination completeness needs further validation. |
 | API invalid price range | Record the response to a reversed price range. | Implemented as an exploratory check; expected validation behaviour remains unspecified. |
-| UI search | Search for a product and verify displayed names match the term. | Implemented |
-| UI category filtering | Verify displayed product IDs belong to the selected category. | Implemented |
-| UI price filtering | Verify displayed products respect the selected maximum price. | Implemented |
-| UI combined filtering (TS-01) | Search for `hammer`, select the Hammer category and apply the inclusive $10–$20 price range. Verify the displayed product names, prices and categories. | Implemented; passed in the full Playwright suite. |
-| UI name sorting | Check ascending and descending product-name order. | Implemented |
-| UI price sorting | Check ascending and descending numerical price order. | Implemented |
-| Home page smoke test | Verify that the Toolshop home page loads successfully. | Implemented |
+| UI search | Search for a product and verify displayed names match the term. | Implemented; dedicated full-name, case and whitespace coverage remains incomplete. |
+| UI category filtering | Verify displayed product IDs belong to the selected category. | Implemented. |
+| UI price filtering | Verify displayed products respect the selected maximum price. | Implemented. |
+| UI combined filtering (TS-01) | Search for `hammer`, select the Hammer category and apply the inclusive `$10–$20` price range. Verify displayed product names, prices and categories. | Implemented; passed in the recorded full-suite run. This is one data combination, not proof of every combination. |
+| UI name sorting | Check ascending and descending product-name order. | Implemented; global ordering across all matching results needs additional validation. |
+| UI price sorting | Check ascending and descending numerical price order. | Implemented; one intermittent failure occurred in a four-worker run, while isolated and subsequent full-suite runs passed. Root cause unconfirmed. |
+| Home page smoke test | Verify that the Toolshop home page loads successfully. | Implemented. |
 
 #### Additional automation priorities
 
-The following work remains, ordered by risk, customer impact and the importance of validating confirmed Product Owner requirements.
+The following work remains, ordered by risk, customer impact and the importance of validating confirmed Product Owner requirements. TS-03 has been removed from this list because exact inclusive boundaries are now covered by the dedicated API test.
 
 | Order | Scenario | Automation priority and purpose |
 |---:|---|---|
-| 1 | TS-10: Hand Saw and saw regression | Extend the existing combined-filter coverage to reproduce the previously observed Hand Saw/saw behaviour and verify that every returned product satisfies both criteria against the confirmed target environment. |
-| 2 | TS-03: Inclusive price boundaries | Test products exactly at the minimum and maximum price values. |
-| 3 | TS-06 and TS-07: Partial and case-insensitive search | Verify partial matches anywhere in product names and consistent results across different letter cases. |
-| 4 | TS-05: Full product-name search | Verify that searching with a complete product name returns the expected product. |
-| 5 | TS-16: Empty search input | Verify that clearing or submitting an empty search displays the full catalogue. |
-| 6 | TS-08: No-results and special-character behaviour | Verify a clear no-results message and confirm that special characters are treated as plain text without breaking the page. |
+| 1 | TS-10: Hand Saw and `saw` regression | Extend combined-filter coverage to reproduce the previously observed Hand Saw/`saw` behaviour and verify that every returned product satisfies both criteria against the confirmed target environment. |
+| 2 | TS-06 and TS-07: Partial and case-insensitive search | Add dedicated cases for partial matches anywhere in product names and equivalent results across different letter cases. |
+| 3 | TS-05: Full product-name search | Verify that searching with a complete product name returns the expected product; investigate the previously observed no-results behaviour. |
+| 4 | TS-16: Empty search input | Automate the confirmed requirement that clearing or submitting an empty search displays the full catalogue. |
+| 5 | TS-08: UI no-results and special-character behaviour | Verify a clear no-results message and confirm that special characters are treated as plain text without breaking the page. |
+| 6 | TS-13: Sorting with active filters | Verify that sorting preserves active search, category and price criteria. |
 | 7 | TS-11 and TS-12: Global sorting | Verify ascending and descending name and price sorting across all matching results, not only the visible page. |
-| 8 | TS-13: Sorting with active filters | Verify that sorting preserves the active search, category and price criteria. |
-| 9 | TS-17: Pagination after criteria changes | Verify that changing search or filters displays the correct results from the appropriate starting page. |
-| 10 | TS-20: Search and filtering performance | Measure operations against the Product Owner's approximate two-second target under normal conditions. |
-| 11 | TS-21: Error handling | Explore network interruptions and API failures, checking that the application provides useful feedback and does not display misleading stale results. |
+| 8 | TS-17: Pagination after criteria changes | Verify that changing search or filters from a later page displays the correct results from the first page. |
+| 9 | TS-20: Search and filtering performance | Measure operations against the Product Owner's approximate two-second target under normal conditions. |
+| 10 | TS-21: Error handling | Explore network interruptions and API failures, checking that the application provides useful feedback and does not display misleading stale results. |
+| 11 | TS-22: Search query validation | Confirm the expected API behaviour for missing and invalid query values with the API owner, then assert the agreed contract. |
 
-The order prioritises remaining core product discovery and filtering accuracy, followed by price boundaries, sorting, pagination, performance and reliability.
+The order prioritises remaining core product discovery and filtering accuracy, followed by empty-search and no-results behaviour, combined sorting, pagination, performance and reliability. Multiple-category behaviour, catalogue changes and active-filter visibility remain manual exploratory checks unless their expected behaviour and test conditions are clarified.
 
 Automation should not be treated as complete merely because a related test exists. The execution report will continue to distinguish full, partial and missing scenario coverage.
 
