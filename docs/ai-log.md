@@ -122,4 +122,4 @@ The following practices were maintained:
 - Distinguished observed behaviour from confirmed requirements.
 - Did not include credentials or secrets in the AI usage log.
 
-AI supported the work, but the test design decisions, verification, interpretation of results, and final QA conclusions remained the responsibility of the tester.
+AI supported the work, but the test design decisions, verification, interpretation of results, and final QA conclusions remained my responsibility.
