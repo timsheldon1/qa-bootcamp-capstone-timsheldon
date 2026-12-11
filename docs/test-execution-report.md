@@ -2,29 +2,37 @@
 
 ## 1. Execution Summary
 
-The Toolshop Release 2.4 capstone automated test suite was executed against the configured live Toolshop website and REST API.
+The Toolshop Release 2.4 capstone automated test suite was executed against the configured live Toolshop website and REST API using Playwright.
 
-**Latest full-suite execution:** 10 December 2026
+### Primary execution result
 
-- Total Playwright tests: 19
-- Passed: 19
-- Failed: 0
-- Skipped: 0
-- Full-suite duration: 38.6 seconds
-- Workers: 4
+- Total discovered Playwright tests: **20**
+- Passed: **20**
+- Failed: **0**
+- Skipped: **0**
+- Workers: **1**
+- Test files: **17**
+- Browser project: Chromium
 
-All 19 automated tests passed, including the TS-01 combined search, category and price filtering test.
+The primary result is the final full-suite execution using one worker. All 20 tests passed, including the TS-01 combined search, category and price filtering test and the TS-03 API price-boundary test.
 
-TS-01 verifies the following combination:
+The test inventory consists of:
 
-- Search term: `hammer`
-- Category: `Hammer`
-- Minimum price: $10
-- Maximum price: $20
+| Test group | Test cases |
+|---|---:|
+| API tests | 13 |
+| UI tests | 6 |
+| Smoke tests | 1 |
+| **Total** | **20** |
 
-The test checks the displayed product names and prices and verifies each displayed product's category through the API.
+### Supporting execution history
 
-An earlier targeted execution of TS-01 also passed in 16.5 seconds. That result is supplementary evidence; the test is now included in the latest full-suite result.
+- Fresh-clone full-suite run from merged `main`, using 2 workers: 20 passed, 0 failed.
+- Full suite using 4 workers: 19 passed, 1 failed.
+- Isolated UI price-sort test using 1 worker: 1 passed.
+- Final full suite using 1 worker: 20 passed, 0 failed.
+
+The four-worker failure occurred in the UI price-sort test. The test subsequently passed in isolation and in the successful full-suite runs. Its root cause remains unconfirmed. This is recorded as a test-reliability observation, not a confirmed application defect.
 
 Passing automated tests do not establish that every planned requirement has been validated.
 
@@ -39,17 +47,18 @@ Passing automated tests do not establish that every planned requirement has been
 | Reversed price range | Passed |
 | Pagination | Passed |
 | Price range filtering | Passed |
+| Price range boundaries | Passed |
 | Search without a query | Passed |
 | Search with no matching products | Passed |
 | Product search | Passed |
 | Name sorting, ascending and descending | Passed |
 | Price sorting, ascending and descending | Passed |
 
-**- API result: 12 test cases passed in the latest full-suite execution.**
+**API result: 13 test cases passed.**
 
 The API tests cover product search, category filtering, price filtering, sorting, pagination and selected input-handling cases.
 
-The combined category and price test verifies those two filters together. It does not verify search combined with category and price filtering.
+The API combined-filter test verifies category and price filtering together. It does not verify search combined with category and price filtering. That three-filter combination is covered separately by the TS-01 UI test.
 
 ### 2.2 UI tests
 
@@ -62,7 +71,7 @@ The combined category and price test verifies those two filters together. It doe
 | Name sorting, ascending and descending | Passed |
 | TS-01: Combined search, category and price filtering | Passed |
 
-**Latest full-suite UI result: 6 test cases passed.**
+**UI result: 6 test cases passed.**
 
 The TS-01 test verifies the following combination:
 
@@ -72,26 +81,15 @@ The TS-01 test verifies the following combination:
 - Maximum price: $20
 
 The test checks that:
+
 - At least one product is displayed.
 - Every displayed product name contains `hammer`, without case sensitivity.
 - Every displayed product price is between $10 and $20, inclusive.
 - Each displayed product belongs to the Hammer category, verified through the product API.
 
-The test initially experienced a timeout while waiting for the catalogue to update after the price slider changed. The polling timeout was increased to 15 seconds to accommodate the asynchronous catalogue update. TS-01 subsequently passed in both its targeted execution and the latest full-suite execution.
+The test initially experienced a timeout while waiting for the catalogue to update after the price slider changed. The polling timeout was increased to 15 seconds to accommodate the asynchronous catalogue update. TS-01 subsequently passed in its targeted execution and in the full-suite runs.
 
 This successful scenario does not establish that every possible search and category combination works correctly.
-
-### Final Playwright Execution
-
-| Execution | Workers | Result |
-|---|---:|---|
-| Full suite | 4 | 19 passed, 1 failed |
-| UI price-sort test (isolated) | 1 | 1 passed |
-| Full suite | 1 | 20 passed |
-
-**Observation:** The UI price-sort test failed during the four-worker full-suite run but passed when executed independently and during the subsequent one-worker full-suite run. The issue was not consistently reproducible. Its root cause remains unconfirmed.
-
-**Final verified result:** All 20 tests passed with one worker.
 
 ### 2.3 Smoke test
 
@@ -99,45 +97,64 @@ This successful scenario does not establish that every possible search and categ
 |---|---|
 | Toolshop home page loads successfully | Passed |
 
-**- Smoke test result: 1 test passed in the latest full-suite execution.**
+**Smoke test result: 1 test passed.**
 
 The smoke test confirms that the home page responds successfully. It is a basic availability check, not evidence that the individual search and filtering requirements work correctly.
 
+### 2.4 Playwright execution history
+
+| Execution | Checkout / scope | Workers | Result | Use in this report |
+|---|---|---:|---|---|
+| Full suite | Existing working copy | 1 | 20 passed, 0 failed | **Primary execution result** |
+| Full suite | Fresh clone of merged `main` | 2 | 20 passed, 0 failed | Supporting evidence |
+| Full suite | Existing working copy | 4 | 19 passed, 1 failed | Reliability observation |
+| UI price-sort test (isolated) | Existing working copy | 1 | 1 passed | Diagnostic evidence |
+
+The UI price-sort test failed during the four-worker run but passed in isolation and in the subsequent successful full-suite runs. This indicates an intermittent test-run issue, but the available evidence does not establish its root cause. It should not be treated as a confirmed application defect, and the available evidence does not prove that worker concurrency was definitively responsible.
+
+**Primary verified result:** All 20 tests passed in the final full-suite execution using one worker.
+
 ## 3. Scenario-Level Coverage Assessment
 
-The following table maps the 23 scenarios in the test plan to the current automated and exploratory testing evidence. Coverage is assessed against the expected behaviour clarified by the Product Owner.
+The following table maps the 23 scenarios in the updated test plan to the current execution evidence.
 
-A scenario is marked **Covered** only where the available tests exercise its principal expected behaviour. **Partial** means some aspects have been tested, but the complete expected behaviour has not been validated. **Not covered** means there is currently insufficient test evidence.
+The **Execution status** column uses the classifications recorded in the test plan. The separate **Coverage assessment** describes how much of the expected behaviour is supported by the available evidence.
 
-| Scenario | Coverage status | Current evidence or remaining work |
-|---|---|---|
-| TS-01: End-to-end search and filter accuracy | Covered | New targeted UI test verifies combined search, Hammer category and inclusive $10–$20 price filtering. All displayed products are checked, and their categories are verified through the API. The test passed in the targeted execution and the latest full-suite execution on 10 December 2026. |
-| TS-02: API search accuracy | Partial | API search checks the response and verifies that returned product names match the search term. Case handling, spaces and other confirmed search rules need dedicated tests. |
-| TS-03: Price range boundaries | Partial | API and UI price filtering are tested, but exact minimum and maximum boundary values have not been verified. The Product Owner confirmed that both boundaries are inclusive. |
-| TS-04: API price filtering | Covered | API test checks that returned product prices fall within the requested range. Exact boundary cases remain outstanding under TS-03. |
-| TS-05: Search using a full product name | Partial | Search is tested, but a dedicated full-product-name scenario has not been established. |
-| TS-06: Search using a partial product name | Partial | UI search uses `saw` and verifies matching product names. Additional partial-name cases are needed to validate the full search requirement. |
-| TS-07: Case-insensitive search | Not covered | Lowercase, uppercase and mixed-case searches have not been compared explicitly. |
-| TS-08: Search with no matching products | Partial | API test verifies an empty result. The UI no-results message has not been validated by an automated test. |
-| TS-09: Category filtering | Covered | API category filtering and UI category filtering are automated. |
-| TS-10: Search and category combination | Partial | TS-01 verifies that search and category filters combine for the Hammer category. The previously observed Hand Saw and `saw` behaviour still requires validation against the confirmed target environment. |
-| TS-11: Sorting by product name | Partial | API and UI tests check ascending and descending name order on returned results. The Product Owner requires sorting across all matching results, not only the visible page. |
-| TS-12: Sorting by price | Partial | API and UI tests check ascending and descending price order on returned results. Global ordering across all matching results still needs validation. |
-| TS-13: Sorting with active filters | Not covered | Sorting and filtering are tested separately, but sorting while filters remain active has not been validated. |
-| TS-14: Multiple category selection | Not covered | Multiple-category behaviour has not been validated. The expected behaviour remains unconfirmed. |
-| TS-15: Invalid price range | Partial | API test checks a reversed price range. The expected validation behaviour remains unconfirmed; negative and nonnumeric inputs have not been tested. |
-| TS-16: Empty search input | Not covered | The Product Owner confirmed that an empty search must display the full catalogue. This behaviour has not been validated by an automated test. |
-| TS-17: Pagination after search or filter changes | Not covered | The pagination test checks consecutive pages, not navigation to a later page followed by changing search or filter criteria. |
-| TS-18: Pagination completeness | Partial | API pagination test checks pagination metadata and the first two pages for duplicate records. Full catalogue completeness has not been established. |
-| TS-19: Catalogue changes | Not covered | No controlled catalogue-change test has been performed. |
-| TS-20: Performance of search and filtering | Not covered | The Product Owner confirmed an approximate 2-second target under normal conditions. No formal timing assessment has been performed. |
-| TS-21: API or network failure | Not covered | Failed requests and network interruptions have not been tested. |
-| TS-22: API search with invalid or missing query | Partial | Missing `q` is tested and returns HTTP 200 with an empty result. The API documentation identifies `q` as required, but the exact validation response remains unspecified. |
-| TS-23: Active filter and sort visibility | Not covered | The visibility and clarity of active filters and sorting selections have not been systematically validated. |
+A scenario may be manually tested or partially automated without being fully covered.
 
-**Coverage interpretation:** The latest full-suite execution contained 19 Playwright test cases, including the new TS-01 combined-filter test. All 19 tests passed. Test-case counts are execution results, not counts of completed test-plan scenarios. Some test cases contribute evidence to more than one scenario, while some scenarios are only partially covered.
+- **Covered:** The principal expected behaviour has been validated.
+- **Partial:** Important aspects or combinations remain unverified.
+- **Not covered:** There is insufficient evidence to establish that the scenario has been validated.
 
-The Product Owner's clarifications define the expected behaviour, but they do not constitute test evidence. A requirement should only be considered validated after the relevant test has been executed successfully.
+| Scenario | Execution status (per test plan) | Coverage assessment | Current evidence or remaining work |
+|---|---|---|---|
+| TS-01: End-to-end search and filter accuracy | Partially automated | Partial | Automated UI test verifies search `hammer`, Hammer category and inclusive $10–$20 price filtering. It checks displayed product names and prices and verifies categories through the API. The Hand Saw and `saw` combination remains unresolved. |
+| TS-02: API search accuracy | Partially automated | Partial | API search verifies returned product names against the search term. Dedicated coverage for all confirmed case, whitespace and partial-match rules remains incomplete. |
+| TS-03: Price range boundaries | Automated | Covered | `tests/api-price-boundaries.spec.ts` checks the exact minimum and maximum boundary values (12.01 and 14.15), confirms that the boundary-priced products are included, and checks that returned prices remain within the inclusive range. |
+| TS-04: API price filtering | Automated | Covered | API test checks that returned product prices fall within the requested range. Exact boundary checks are also covered by TS-03. |
+| TS-05: Search using a full product name | Manually tested | Partial | Manual exploration found that a full product-name search did not return the expected product. This remains an unresolved observation requiring reproduction against the confirmed target environment. |
+| TS-06: Search using a partial product name | Partially automated | Partial | UI search uses `saw` and verifies matching product names. Additional partial-name cases are needed to validate the full search requirement. |
+| TS-07: Case-insensitive search | Manually tested | Partial | Manual checks provide exploratory evidence, but a systematic comparison of lowercase, uppercase and mixed-case inputs is not automated. |
+| TS-08: Search with no matching products | Partially automated | Partial | API test verifies an empty result. The UI no-results message has not been validated by an automated test. |
+| TS-09: Category filtering | Automated | Covered | API category filtering and UI category filtering are automated. |
+| TS-10: Search and category combination | Partially automated | Partial | TS-01 verifies search and category filters together for Hammer. The previously observed Hand Saw and `saw` behaviour still requires validation against the confirmed target environment. |
+| TS-11: Sorting by product name | Partially automated | Partial | API and UI tests check ascending and descending name order on returned results. Global ordering across all matching results still needs validation. |
+| TS-12: Sorting by price | Partially automated | Partial | API and UI tests check ascending and descending price order on returned results. Global ordering across all matching results still needs validation. |
+| TS-13: Sorting with active filters | Skipped | Not covered | Sorting and filtering are tested separately, but sorting while filters remain active has not been validated. |
+| TS-14: Multiple category selection | Skipped | Not covered | Multiple-category behaviour has not been validated. The expected behaviour remains unconfirmed. |
+| TS-15: Invalid price range | Partially automated | Partial | API test checks a reversed price range. The expected validation behaviour remains unconfirmed; negative and nonnumeric inputs have not been tested. |
+| TS-16: Empty search input | Manually tested | Partial | Manual exploration has been performed, but the confirmed requirement that an empty search should display the full catalogue still needs reliable validation against the target environment. |
+| TS-17: Pagination after search or filter changes | Skipped | Not covered | The pagination test checks consecutive pages, not navigation to a later page followed by changing search or filter criteria. |
+| TS-18: Pagination completeness | Partially automated | Partial | API pagination test checks pagination metadata and the first two pages for duplicate records. Full catalogue completeness has not been established. |
+| TS-19: Catalogue changes | Skipped | Not covered | No controlled catalogue-change test has been performed. |
+| TS-20: Performance of search and filtering | Skipped | Not covered | The Product Owner confirmed an approximate 2-second target under normal conditions. No formal timing assessment has been performed. |
+| TS-21: API or network failure | Skipped | Not covered | Failed requests and network interruptions have not been tested. |
+| TS-22: API search with invalid or missing query | Partially automated | Partial | Missing `q` is tested and returns HTTP 200 with an empty result. The API documentation identifies `q` as required, but the exact validation response remains unspecified. |
+| TS-23: Active filter and sort visibility | Skipped | Not covered | The visibility and clarity of active filters and sorting selections have not been systematically validated. |
+
+**Coverage interpretation:** The primary full-suite execution contained 20 Playwright test cases and all 20 passed. Test-case counts are execution results, not counts of completed test-plan scenarios. Some test cases contribute evidence to more than one scenario, while some scenarios remain partially covered or are manually tested rather than automated.
+
+The Product Owner's clarifications define expected behaviour, but they do not constitute test evidence. A requirement should only be considered validated after the relevant test has been executed successfully.
 
 ## 4. Additional Validation
 
@@ -201,7 +218,7 @@ An API exploration also showed that adding the category parameter to the search 
 
 **Observed behaviour:** The manual UI and API exploration did not appear to apply the search and category criteria together as expected.
 
-**Additional test evidence:** The new TS-01 automated UI test successfully verified combined search, Hammer category and price filtering for the selected test data. This does not resolve the previously observed Hand Saw and `saw` behaviour.
+**Additional test evidence:** The TS-01 automated UI test successfully verified combined search, Hammer category and price filtering for the selected test data. This does not resolve the previously observed Hand Saw and `saw` behaviour.
 
 **Risk:** Users may receive products that do not match their selected category and search criteria.
 
@@ -256,10 +273,10 @@ The API returned HTTP 200 with an empty result when a reversed price range was s
 - The live product catalogue can change between test runs.
 - API filtering checks operate on the data returned by the relevant API response.
 - Product IDs and category IDs are discovered dynamically where appropriate.
-- Exact price-boundary behaviour has not been fully validated, although the Product Owner confirmed that boundaries must be inclusive.
+- TS-03 verifies the exact inclusive minimum and maximum price boundaries through an automated API test.
 - TS-01 verifies one combined search, category and price scenario using the Hammer category. The previously observed Hand Saw and `saw` behaviour still requires validation.
 - Search case sensitivity, partial matching and whitespace handling still need dedicated automated validation.
-- Empty search behaviour has not been automated, despite the confirmed requirement that it should display the full catalogue.
+- Empty search behaviour has been manually explored, but the confirmed requirement that it should display the full catalogue still needs reliable validation.
 - Sorting tests check returned results but do not establish global ordering across all matching results.
 - Pagination testing currently covers consecutive pages, not pagination after changing search or filter criteria.
 - The Product Owner's approximate 2-second performance target has not yet been measured.
@@ -268,40 +285,45 @@ The API returned HTTP 200 with an empty result when a reversed price range was s
 - Automated coverage does not replace manual exploratory testing.
 - The current results do not establish that every Release 2.4 requirement has been met.
 - The target release environment has not yet been confirmed.
+- The four-worker full-suite run produced one intermittent UI price-sort failure. Subsequent runs passed, but the failure's root cause remains unconfirmed.
 
 ## 8. Release Recommendation
 
 **Recommendation: HOLD pending further validation.**
 
-All 19 tests in the latest full-suite execution passed, including TS-01. TypeScript compilation and the API connectivity check also completed successfully.
+All 20 tests in the primary full-suite execution passed using one worker, including the TS-01 combined-filter test and the TS-03 exact price-boundary test. The supporting fresh-clone run also passed all 20 tests using two workers. TypeScript compilation and the API connectivity check completed successfully.
 
-However, these results do not provide sufficient evidence for unconditional release approval. Several confirmed Product Owner requirements have not yet been fully tested, and the target environment remains uncertain.
+However, these results do not provide sufficient evidence for unconditional release approval. Several planned requirements have not yet been fully tested, and the target environment remains uncertain.
 
 The main outstanding concerns are:
 
 1. **Target environment:** The available website displays inconsistent version information. The Product Owner must confirm whether it is suitable for assessing Release 2.4.
 2. **Combined filtering:** TS-01 verifies search, category and price filtering together for the Hammer category. The previously observed Hand Saw/search behaviour still requires reproduction and validation.
 3. **Search behaviour:** Case-insensitive matching, partial matching, whitespace handling, special characters and empty search behaviour need dedicated validation.
-4. **Price boundaries:** Inclusive minimum and maximum boundaries have not been tested explicitly.
-5. **Sorting:** Current tests check returned results but do not establish that sorting applies across all matching results.
-6. **Performance:** The approximate 2-second target for search and filtering has not been measured.
-7. **Error handling and pagination:** Network failures, invalid inputs and pagination after search or filter changes need further testing.
+4. **Sorting:** Current tests check returned results but do not establish that sorting applies across all matching results.
+5. **Performance:** The approximate 2-second target for search and filtering has not been measured.
+6. **Error handling and pagination:** Network failures, invalid inputs and pagination after search or filter changes need further testing.
+7. **Test reliability:** The four-worker UI price-sort failure remains unexplained, even though the isolated test and later full-suite runs passed.
 
 Additional clarification is still needed for category persistence, multiple category selection and the expected handling of reversed price ranges and missing search parameters.
 
-The next step is to validate the outstanding requirements against the confirmed target environment and add or update the relevant tests. The latest full-suite execution already includes TS-01 and passed all 19 tests.
+The next step is to validate the outstanding requirements against the confirmed target environment and add or update the relevant tests. The primary full-suite execution includes TS-01 and TS-03 and passed all 20 tests.
 
-The current evidence supports continued testing, but not unconditional release approval. The recommendation remains **HOLD** until the outstanding requirements and environment concerns have been addressed.
+The current evidence supports continued testing, but not unconditional release approval. The recommendation remains **HOLD** until the outstanding validation work and environment concerns have been addressed.
 
 ## 9. Conclusion
 
-The latest full-suite execution on 10 December 2026 passed all 19 recorded Playwright tests, including the TS-01 combined-filter test. The suite completed in 38.6 seconds using four workers, with no failures or skipped tests. TypeScript compilation completed successfully, and the API connectivity check returned HTTP 200.
+The final full-suite execution using one worker passed all 20 discovered Playwright tests, with no failures or skipped tests. This is the primary execution result reported here. A supporting fresh-clone run of the merged `main` branch also passed all 20 tests using two workers.
 
-The tests provide useful evidence for API search, category filtering, price filtering, sorting and pagination. The TS-01 test adds evidence that search, category and price filters can work together for the Hammer category.
+A separate four-worker run produced 19 passes and one intermittent UI price-sort failure. The isolated price-sort test passed, but the root cause of the earlier failure remains unconfirmed.
+
+TypeScript compilation completed successfully, and the API connectivity check returned HTTP 200.
+
+The tests provide evidence for API search, category filtering, price filtering, sorting and pagination. TS-01 adds evidence that search, category and price filters can work together for the Hammer category. TS-03 provides automated evidence for inclusive minimum and maximum price boundaries.
 
 However, passing tests do not establish that all 23 planned scenarios or the confirmed Product Owner requirements have been validated. The original Hand Saw/search observation still requires investigation.
 
-Important gaps remain in search edge cases, inclusive price boundaries, global sorting, empty search behaviour and performance validation. The available live environment also needs to be confirmed as suitable for Release 2.4.
+Important gaps remain in search edge cases, global sorting, empty-search validation and performance measurement. The available live environment also needs to be confirmed as suitable for Release 2.4.
 
 The observations recorded during testing distinguish actual behaviour from requirements that remain unconfirmed. Further testing should use the confirmed target environment and the agreed expected behaviours.
 
