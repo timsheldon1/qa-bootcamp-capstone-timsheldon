@@ -107,7 +107,7 @@ The **Automation candidate?** column identifies scenarios selected for possible 
 |---|---|---|---|---|---|---|---|
 | TS-01 | End-to-end search and filter accuracy | Search for a product, select a category and apply a price range. Inspect every returned product. | Every displayed product matches the search term, selected category and inclusive price range. | Product Owner confirmation: combined filters use AND logic; price boundaries are inclusive. | UI | Yes  Partially automated |
 | TS-02 | API search accuracy | Send a search request using a valid product name. Compare returned product names with the search term and catalogue. | Returned products match the search query. The API returns a successful response with product data. | API documentation for `GET /products/search`; Product Owner search rules. | API | Yes  Partially automated |
-| TS-03 | Price range boundaries | Apply a price range. Check products below the minimum, exactly at the minimum, within the range, exactly at the maximum and above the maximum. | Products at either boundary and within the range are included; products outside are excluded. | Product Owner confirmation: price boundaries are inclusive. | UI | Yes, if suitable data exists  Automated |
+| TS-03 | Price range boundaries | Apply a price range. Check products below the minimum, exactly at the minimum, within the range, exactly at the maximum and above the maximum. | Products at either boundary and within the range are included; products outside are excluded. | Product Owner confirmation: price boundaries are inclusive. | UI | Yes, if suitable data exists  Skipped |
 | TS-04 | API price filtering | Request products using a valid price range, for example `between=price,10,30`. Inspect returned prices. | Returned products fall within the requested range, including products at either boundary. | API documentation for `GET /products` and the `between` parameter; Product Owner confirmation of inclusive boundaries. | API | Yes  Automated |
 | TS-05 | Search using a full product name | Enter a full product name into the search field. | Matching product or products are displayed. | Product Owner confirmation: search matches product names. | UI | Yes  Manually tested |
 | TS-06 | Search using a partial product name | Enter part of an existing product name. | Products containing the search term anywhere in their names are returned. | Product Owner confirmation: partial matching anywhere in the product name. | UI | Yes  Partially automated |
@@ -143,7 +143,7 @@ The implemented checks are:
 |---|---|---|
 | API search | Search for a product and verify matching results. | Implemented; case handling, whitespace and broader search rules need dedicated tests. |
 | API price filtering | Verify returned products fall within a requested price range. | Implemented. |
-| API price boundaries (TS-03) | Check exact minimum `$12.01` and maximum `$14.15`, ensure both boundary prices are returned, and check all returned prices are within the inclusive range. | Implemented; test passed in the recorded full-suite run. |
+| API price filtering and boundaries (TS-04) | Check exact minimum `$12.01` and maximum `$14.15`, ensure both boundary prices are returned, and check all returned prices are within the inclusive range. | Implemented; test passed in the recorded full-suite run. |
 | API category filtering | Discover a category dynamically and verify returned products belong to it. | Implemented. |
 | API combined filtering | Combine category and price parameters and verify both conditions. | Implemented; this does not cover search combined with category and price in the API suite. |
 | API sorting | Verify ascending and descending name and price order on returned results. | Implemented; global ordering across all pages needs additional validation. |
@@ -161,7 +161,7 @@ The implemented checks are:
 
 #### Additional automation priorities
 
-The following work remains, ordered by risk, customer impact and the importance of validating confirmed Product Owner requirements. TS-03 has been removed from this list because exact inclusive boundaries are now covered by the dedicated API test.
+The following work remains, ordered by risk, customer impact and the importance of validating confirmed Product Owner requirements. TS-04 has been removed from this list because exact inclusive boundaries are now covered by the dedicated API test.
 
 | Order | Scenario | Automation priority and purpose |
 |---:|---|---|
